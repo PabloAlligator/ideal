@@ -91,6 +91,17 @@ export async function createApp({
       res.status(503).json({ status: "unavailable" });
     }
   });
+  // Standard browser favicon endpoint, independent of sessions and database.
+  app.get("/favicon.ico", (req, res) => {
+    res.removeHeader("X-Robots-Tag");
+    res.set("Cache-Control", "public, max-age=0, must-revalidate");
+    res.type("image/x-icon");
+    res.sendFile(path.join(root, "site/img/brand/favicon-orange-v4.ico"), {
+      cacheControl: false,
+      lastModified: false,
+      etag: false,
+    });
+  });
   // No repository-root static mount. Source SCSS is not public either.
   for (const dir of ["css", "scripts", "img"])
     app.use(

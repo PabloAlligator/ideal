@@ -60,7 +60,15 @@ test('PWA HTTP: public manifest/offline/icons/SW, private application and no rep
  const config=readConfig({NODE_ENV:'test',APP_ORIGIN:'http://127.0.0.1:3000',DATABASE_URL:'postgresql://unused:unused@127.0.0.1/unused_test',SESSION_SECRET:'x'.repeat(80)});
  const {app,store}=await createApp({config,db:{pool:{query:async()=>{throw Error('Unexpected database access');}},prisma:{}}});
  try{
- const req=supertest(app);const m=await req.get('/manifest.webmanifest').expect(200);assert.match(m.headers['content-type'],/application\/manifest\+json/);assert.equal(m.headers['set-cookie'],undefined);
+ const req=supertest(app);
+ const favicon=await req.get('/favicon.ico').expect(200).expect('Content-Type',/image\/(x-icon|vnd.microsoft.icon)/).expect('Cache-Control','public, max-age=0, must-revalidate');
+ assert.equal(favicon.headers['set-cookie'],undefined);
+ assert.equal(favicon.headers['x-robots-tag'],undefined);
+ const expectedIcon=await readFile(new URL('../site/img/brand/favicon-orange-v4.ico',import.meta.url));
+ assert.deepEqual(favicon.body,expectedIcon);
+ await req.get('/favicon.ico?v=5').expect(200);
+ await req.head('/favicon.ico').expect(200);
+ const m=await req.get('/manifest.webmanifest').expect(200);assert.match(m.headers['content-type'],/application\/manifest\+json/);assert.equal(m.headers['set-cookie'],undefined);
  const staff=await req.get('/staff-manifest.webmanifest').expect(200);
  assert.equal(staff.body?.id ?? JSON.parse(staff.text).id,'/ideal-staff-app');
  assert.equal(staff.headers['set-cookie'],undefined);
