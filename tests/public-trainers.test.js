@@ -99,6 +99,7 @@ test("public trainers: DTO strips private extras and exposes only public URLs", 
   assert.deepEqual(
     Object.keys(dto).sort(),
     [
+      "gallery",
       "name",
       "url",
       "photoUrl",

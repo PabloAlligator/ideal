@@ -4,6 +4,8 @@ import { PrismaPg } from "@prisma/adapter-pg";
 export function createDatabase(url) {
   const pool = new pg.Pool({
     connectionString: url,
+    // Prisma adapter expects UTC PostgreSQL session timestamps.
+    options: "-c TimeZone=UTC",
     max: 8,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 30000,

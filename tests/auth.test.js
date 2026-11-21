@@ -83,7 +83,7 @@ test("schema: auth, CRM and schedule entities; bootstrap cannot repeat", async (
   );
   assert.deepEqual(
     rows.rows.map((x) => x.tablename).sort(),
-    ["ContentEntry", "ContentPhoto", "AuditEvent", "AuthSession", "User", "_prisma_migrations", "Client", "TrainerProfile", "TrainerPhoto", "TrainerAssignment", "MembershipPlan", "MembershipPurchase", "Membership", "MembershipFreeze", "MembershipRefund", "CrmEvent", "CrmOperation", "Lesson", "LessonBooking", "ScheduleEvent", "Visit", "PushSubscription", "PushDelivery", "ShopProduct", "ShopVariant", "ShopImage", "ShopOrder", "ShopOrderEvent"].sort(),
+    ["CoachClient", "CoachExpense", "CoachSession", "CoachTask", "TrainerGalleryPhoto", "ContentEntry", "ContentPhoto", "AuditEvent", "AuthSession", "User", "_prisma_migrations", "Client", "TrainerProfile", "TrainerPhoto", "TrainerAssignment", "MembershipPlan", "MembershipPurchase", "Membership", "MembershipFreeze", "MembershipRefund", "CrmEvent", "CrmOperation", "Lesson", "LessonBooking", "ScheduleEvent", "Visit", "PushSubscription", "PushDelivery", "ShopProduct", "ShopVariant", "ShopImage", "ShopOrder", "ShopOrderEvent"].sort(),
   );
   await assert.rejects(() =>
     users.create(
@@ -154,7 +154,10 @@ test("no-JS form, CSRF/Origin prelogin, strict input, uniform credentials failur
   assert.match(page.text, /<form[^>]*action="\/login"[^>]*method="post"/);
   assert.deepEqual(
     page.text.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [],
-    ['<script src="/site/scripts/pwa.js" defer></script>'],
+    [
+      '<script src="/site/scripts/pwa.js" defer></script>',
+      '<script src="/site/scripts/pwa-install.js" data-pwa-staff defer></script>',
+    ],
   );
   assert.doesNotMatch(page.text, /\son[a-z]+\s*=/i);
   const body = { login: "owner", password: secret, _csrf: token };
@@ -237,18 +240,30 @@ test("staff PWA: trusted device opt-in sets 30-day bounded session and role-base
   assert.match(loginPage.text, /name="rememberDevice" type="checkbox" value="on"/);
   assert.match(loginPage.text, /href="\/staff-manifest\.webmanifest"/);
   const csrf = loginPage.text.match(/name="_csrf" value="([a-f0-9]+)"/)[1];
+  const loginStartedAt = Date.now();
   const response = await anon.post('/login').set('Origin', config.APP_ORIGIN).type('form')
     .send({login:'admin',password:secret,_csrf:csrf,rememberDevice:'on'})
     .expect(303).expect('Location','/staff');
   const cookie = response.headers['set-cookie'][0];
-  assert.match(cookie, new RegExp('Max-Age=' + config.trustedMs / 1000));
+  // express-session serializes persistent cookies with Expires.
+  const expires = cookie.match(/(?:^|;\s*)Expires=([^;]+)/i);
+  assert.ok(expires, 'trusted device cookie must persist after browser close');
+  const expiresAt = Date.parse(expires[1]);
+  assert.ok(Number.isFinite(expiresAt));
+  assert.ok(expiresAt >= loginStartedAt + config.trustedMs - 1000);
+  assert.ok(expiresAt <= Date.now() + config.trustedMs);
+  const maxAge = cookie.match(/(?:^|;\s*)Max-Age=(\d+)/i);
+  if (maxAge) assert.equal(Number(maxAge[1]), config.trustedMs / 1000);
   assert.match(cookie, /HttpOnly/);
   const all = await db.prisma.authSession.findMany({where:{userId:admin.id}});
   const row = all.find(x => x.sess.rememberDevice === true);
   assert.ok(row, 'trusted session stored on server');
   assert.ok(row.expire <= row.absoluteAt);
+  const dbTime = await db.pool.query("SELECT current_setting('TimeZone') AS zone, EXTRACT(EPOCH FROM now()) * 1000 AS milliseconds");
+  assert.equal(dbTime.rows[0].zone, 'UTC');
+  assert.ok(Math.abs(Number(dbTime.rows[0].milliseconds) - Date.now()) < 5000, 'database and application clocks must agree');
   const days = (row.absoluteAt.getTime() - Date.now()) / 86400000;
-  assert.ok(days > config.trustedMs / 86400000 - .1 && days <= config.trustedMs / 86400000 + .01);
+  assert.ok(days > config.trustedMs / 86400000 - .1 && days <= config.trustedMs / 86400000 + .01, `Expected ${config.trustedMs / 86400000} days, got ${days}`);
   await anon.get('/workspace').expect(303).expect('Location','/crm/clients');
   const me = await anon.get('/api/auth/me').expect(200);
   await anon.post('/logout').set('Origin',config.APP_ORIGIN).type('form')
