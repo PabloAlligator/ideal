@@ -1,0 +1,88 @@
+/* Certificate-only layout. Shared header, footer and navigation stay intact. */
+.certificate-page {
+  --cert-bg: #141414;
+  --cert-orange: #be4e06;
+  --cert-orange-hover: #a13e03;
+  --cert-gutter: clamp(24px, 5vw, 88px);
+  background: var(--cert-bg);
+  color: #f5f5f4;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-style: normal;
+}
+.certificate-page .header.is-hidden { transform: none; pointer-events: auto; }
+.certificate-page:not(.menu-open) .header {
+  background: rgba(20,20,20,.96);
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+.certificate-page:not(.menu-open) .header__nav-link { color: #f5f5f4; }
+.certificate-page:not(.menu-open) .header__nav-link:hover { color: var(--cert-orange); }
+.certificate-page .header__nav-link::after { display: none; }
+.certificate-page:not(.menu-open) .header__appointment { background: var(--cert-orange); color: #fff; border-color: var(--cert-orange); }
+.certificate-page:not(.menu-open) .header__appointment:hover { background: var(--cert-orange-hover); border-color: var(--cert-orange-hover); }
+.certificate-page:not(.menu-open) .header__menu-toggle span { background: #fff; }
+.certificate-page:not(.menu-open) .header :focus-visible,
+.certificate-page main :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* Keep only the three navigation buttons; no extra floating widgets here. */
+.certificate-page .floating-cta { display: none; }
+.certificate-skip { position: fixed; top: 8px; left: 8px; z-index: 120; padding: 12px; color: #111; background: #fff; transform: translateY(-150%); }
+.certificate-skip:focus { transform: none; }
+/* Full-bleed photographic compositions: no image cards, frames or corners. */
+.cert-shell { width: min(100% - 2 * var(--cert-gutter), 1440px); margin-inline: auto; }
+.cert-hero, .cert-about { position: relative; isolation: isolate; overflow: hidden; }
+.cert-hero { background: #141414; padding-top: 86px; }
+.cert-hero::before, .cert-about::before { content: ""; position: absolute; inset: 0; z-index: -2; background-repeat: no-repeat; }
+.cert-hero::before {
+  background-image: url('/site/img/app/login-gym-v2.webp');
+  background-size: 64% auto;
+  background-position: right 53%;
+}
+.cert-hero::after, .cert-about::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.cert-hero::after {
+  background: linear-gradient(90deg, #141414 0%, #141414 36%, rgba(20,20,20,.96) 39%, rgba(20,20,20,.58) 49%, rgba(20,20,20,.12) 68%, rgba(20,20,20,.08) 100%), linear-gradient(0deg,#141414 0%,transparent 15%);
+}
+.cert-hero__layout { display: flex; align-items: center; min-height: clamp(450px, 71vh, 720px); }
+.cert-hero__copy { padding-block: 70px; max-width: 720px; }
+.cert-hero h1 { margin: 0; font: 650 clamp(32px, 4.7vw, 78px)/1.07 "Segoe UI", Arial, sans-serif; letter-spacing: -.045em; text-transform: uppercase; }
+.cert-hero h1 span { color: var(--cert-orange); }
+.cert-hero__amount { margin: clamp(18px, 2.6vw, 34px) 0 0; font-size: clamp(66px, 9.2vw, 150px); line-height: 1.04; font-weight: 750; letter-spacing: -.055em; color: var(--cert-orange); white-space: nowrap; }
+.cert-hero__tagline { margin: 18px 0 0; color: #e2e0dd; font-size: clamp(16px, 1.5vw, 23px); line-height: 1.5; }
+.cert-about { background: #141414; padding-block: clamp(44px, 6vw, 86px); }
+.cert-about::before { background-image: url('/site/img/direction-gym.webp'); background-size: 58% auto; background-position: right 55%; }
+.cert-about::after { background: linear-gradient(90deg,#141414 0%,#141414 42%,rgba(20,20,20,.91) 46%,rgba(20,20,20,.25) 70%,rgba(20,20,20,.14) 100%),linear-gradient(0deg,#141414 0%,rgba(20,20,20,.92) 18%,transparent 52%),linear-gradient(180deg,#141414 0%,transparent 20%); }
+.cert-about__layout { min-height: 210px; display: flex; align-items: center; }
+.cert-about__copy { max-width: min(54%,640px); }
+.cert-about h2 { font: 650 clamp(28px, 3.2vw, 48px)/1.12 "Segoe UI", Arial, sans-serif; letter-spacing: -.035em; margin: 0 0 20px; }
+.cert-about p { font-size: clamp(16px, 1.45vw, 20px); line-height: 1.65; color: #e2e0dd; margin: 0; max-width: 640px; }
+.cert-about p + p { margin-top: 12px; }
+.cert-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
+.cert-button { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 58px; padding: 14px 16px; border: 1px solid #888; border-radius: 12px; background: rgba(20,20,20,.88); color: #fff; font-weight: 650; font-size: 16px; line-height: 1.25; text-decoration: none; transition: background .2s, border-color .2s; }
+.cert-button:hover { background: #292929; border-color: #ddd; }
+.cert-button--primary { background: var(--cert-orange); border-color: var(--cert-orange); color: #fff; }
+.cert-button--primary:hover { background: var(--cert-orange-hover); border-color: var(--cert-orange-hover); }
+@media (max-width: 900px) {
+  .cert-hero::before { background-size: auto 145%; background-position: right 55%; }
+  .cert-hero__layout { min-height: 470px; }
+  .cert-hero h1 { font-size: clamp(30px, 5vw, 50px); }
+  .cert-hero__amount { font-size: clamp(62px, 11vw, 108px); }
+  .cert-about::before { background-size: auto 100%; }
+}
+@media (max-width: 640px) {
+  .certificate-page { --cert-gutter: clamp(18px, 6vw, 32px); }
+  .cert-hero { padding-top: 78px; }
+  .cert-hero::before { inset: -70px 0 0; height: auto; background-size: 100% auto; background-position: center top; }
+  .cert-hero::after { background: linear-gradient(180deg,rgba(20,20,20,.17) 0%,rgba(20,20,20,.05) 20%,rgba(20,20,20,.28) 37%,rgba(20,20,20,.88) 58%,#141414 83%); }
+  .cert-hero__layout { min-height: 530px; min-height: clamp(470px, 65svh, 660px); align-items: flex-end; justify-content: center; text-align: center; }
+  .cert-hero__copy { width: 100%; padding: 0 0 35px; }
+  .cert-hero h1 { font-size: clamp(29px, 8.3vw, 45px); }
+  .cert-hero__amount { font-size: clamp(60px, 16vw, 95px); margin-top: 16px; }
+  .cert-hero__tagline { font-size: 15px; margin-top: 12px; }
+  .cert-about { padding-block: 40px; }
+  .cert-about::before { background-size: 100% auto; background-position: center top; }
+  .cert-about::after { background: linear-gradient(180deg, #141414 0%, rgba(20,20,20,.65) 12%, rgba(20,20,20,.82) 33%, #141414 65%); }
+  .cert-about__layout { min-height: 0; }
+  .cert-about__copy { max-width: none; }
+  .cert-links { grid-template-columns: 1fr; gap: 10px; }
+  .cert-button { min-height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) { .cert-button { transition: none; } }

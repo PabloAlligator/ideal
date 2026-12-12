@@ -137,6 +137,14 @@ export async function createApp({
     res.redirect(301, '/' + (query < 0 ? '' : req.originalUrl.slice(query)));
   });
   app.use(publicContacts(db.prisma));
+  // Public certificate pages share the existing site layout and CMS contacts.
+  for (const amount of [1000, 2000, 5000]) {
+    app.get(`/certificates/${amount}`, (req, res) => {
+      res.set("X-Robots-Tag", "noindex, follow");
+      res.render("public/certificate", { amount });
+    });
+  }
+  app.use("/certificates", (req, res) => res.status(404).send("Страница не найдена."));
   app.use(contentPublicRoutes({config,prisma:db.prisma}));
   app.use(publicTrainerRoutes({ config, prisma: db.prisma }));
   app.use(publicScheduleRoutes({ config, prisma: db.prisma }));
